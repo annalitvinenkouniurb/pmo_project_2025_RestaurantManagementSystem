@@ -8,24 +8,26 @@ import it.uniurb.RestaurantMS.ingredient.Ingredient;
 import it.uniurb.RestaurantMS.stock.StockEntry;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  *
  * @author nnltvnnk
  */
 public class StockOrderRepository implements RepoInterface<StockOrder>{
-    private final LinkedHashSet<StockOrder> orderList;            
+    private final HashSet<StockOrder> orderList;            
     
     /**
      * 
      * Constructor.
      */
     public StockOrderRepository() {
-        this.orderList = new LinkedHashSet<>(); 
+        this.orderList = new HashSet<>(); 
     }
     
     /**
@@ -34,15 +36,20 @@ public class StockOrderRepository implements RepoInterface<StockOrder>{
      */
     @Override
     public int generateItemId(){
-    if(this.orderList.isEmpty()){
+     if(this.orderList.isEmpty()){
             return 1;
         }
         else {
-            int id = this.orderList.getLast().getOrderID();
-            return id + 1;
-        }    
+            int maxId = 0;
+            for(StockOrder stock : orderList){
+                if(stock.getStockOrderID() > maxId){
+                    maxId = stock.getStockOrderID();
+                }
+            }
+            return maxId + 1;
+        }
     }
-    
+
     /**
      * Method to add stock order to the stock order list.
      * @param name Name of stock order to add.
@@ -53,7 +60,7 @@ public class StockOrderRepository implements RepoInterface<StockOrder>{
         StockOrder itemToAdd = new StockOrder(this.generateItemId(), name);
         
         if(!orderList.contains(itemToAdd)) {
-            orderList.addLast(itemToAdd);
+            orderList.add(itemToAdd);
             added = true;
         }
         return added;
@@ -66,12 +73,8 @@ public class StockOrderRepository implements RepoInterface<StockOrder>{
      */
     @Override
     public boolean removeItem(String itemToRemove){
-        boolean removed = false;
-        if(orderList.contains(itemToRemove)) {
-            orderList.remove(itemToRemove);
-            removed = true;
-        }
-        return removed;
+        return this.orderList.removeIf(order -> order.getStockOrderName()
+                                      .toLowerCase().equalsIgnoreCase(itemToRemove));
     }
     
     /**
@@ -80,29 +83,14 @@ public class StockOrderRepository implements RepoInterface<StockOrder>{
      * @param newName New name of the stock order.
      * @return Return true if it has been correctly updated.
      */
-
-    public boolean updateItemName(StockOrder orderToUpdate, String newName) {
+    public boolean updateStockOrderName(StockOrder orderToUpdate, String newName) {
         boolean updated = false;
         
         if(orderList.contains(orderToUpdate)) {
-            orderToUpdate.setOrderName(newName);
+            orderToUpdate.setStockOrderName(newName);
             updated = true;
         }
         return updated;
-    }
-    
-    /**
-     * Method to search stock order.
-     * @param order Order to search.
-     */
-    public void searchOrder (StockOrder order) {
-        
-            if(this.orderList.contains(order)) {
-                System.out.println(order);
-            }
-            else{
-                System.out.println(order + " not found.");
-            }
     }
     
     /**
@@ -110,16 +98,23 @@ public class StockOrderRepository implements RepoInterface<StockOrder>{
      * @return Return stock order list.
      */
     @Override 
-    
     public List<StockOrder> getContents(){
-        List<StockOrder> orderIngredients = new ArrayList<>(orderList.keySet());
-        Collections.sort(orderIngredients, Comparator.comparing(StockOrder :: getOrderName));
-        return orderIngredients;
-    }
+        List<StockOrder> orders = new ArrayList<>(orderList);
 
+        Collections.sort(orders, Comparator.comparing(StockOrder :: getStockOrderName));
+        return orders;
+    }
+    
+    /** 
+     * @return 
+     */
     @Override
     public List<StockOrder> searchItemByName(String keyword){
         List<StockOrder> searchResults = new ArrayList<>();
+
+        searchResults = orderList.stream()
+                        .filter(order -> order.getStockOrderName().toLowerCase().contains(keyword.toLowerCase()))
+                        .collect(Collectors.toList());
 
         return searchResults;
     }

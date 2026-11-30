@@ -6,7 +6,7 @@ package it.uniurb.RestaurantMS.stockorder;
 
 import it.uniurb.RestaurantMS.ingredient.Ingredient;
 import java.util.HashMap;
-import java.util.List;
+
 
 /**
  *
@@ -15,14 +15,14 @@ import java.util.List;
 public class StockOrder {
     private final int stockOrderID;
     private String stockOrderName;
-    private final HashMap<Ingredient, Integer> orderList;
+    private final HashMap<Ingredient, Double> orderList;
     
     /**
      * Constructor.
      * @param id Stock order ID.
      * @param name Stock order name.
      */
-    StockOrder(int id, String name){
+    public StockOrder(int id, String name){
         this.stockOrderID = id;
         this.stockOrderName = name;
         this.orderList = new HashMap<>();
@@ -59,7 +59,7 @@ public class StockOrder {
     }
     
     /* newItem deve essere String?? */
-    public boolean addStockOrderEntry(Ingredient newItem, Integer itemQuantity){
+    public boolean addStockOrderEntry(Ingredient newItem, Double itemQuantity){
         boolean itemAdded = false;
         if(this.orderList.putIfAbsent(newItem, itemQuantity) != null){
             itemAdded = true;
@@ -74,13 +74,17 @@ public class StockOrder {
         
     }
     
-    public boolean updateStockOrderEntry(Ingredient entryToUpdate, Integer newQuantity) {
+    public boolean updateStockOrderEntry(Ingredient entryToUpdate, Double newQuantity) {
         boolean itemUpdated = false;
         if (this.orderList.replace(entryToUpdate, newQuantity) != null){
             itemUpdated = true;
         }
         
         return itemUpdated;
+    }
+
+    public HashMap<Ingredient, Double> getStockOrderIngredients() {
+        return orderList;
     }
 
 }
